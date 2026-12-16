@@ -5,7 +5,7 @@
 # Security posture is documented in DEPLOY.md.
 
 # ---- Build stage ----
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 
 # The ONE project identifier the client needs, injected at build time so it
