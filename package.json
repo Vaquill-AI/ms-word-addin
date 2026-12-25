@@ -18,7 +18,8 @@
     "lint": "eslint .",
     "sideload": "office-addin-debugging start manifest.dev.xml desktop",
     "sideload:stop": "office-addin-debugging stop manifest.dev.xml",
-    "validate:manifest": "office-addin-manifest validate manifest.xml"
+    "validate:manifest": "office-addin-manifest validate manifest.xml",
+    "validate:manifests": "office-addin-manifest validate manifest.xml && office-addin-manifest validate manifest.dev.xml && office-addin-manifest validate manifest.localhost.xml"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
