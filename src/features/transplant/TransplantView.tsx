@@ -8,6 +8,7 @@ import { reconcileTerms, type Reconciliation } from "@/api/reconcile";
 import { insertClauseTracked } from "@/office/richInsert";
 import { readFullDocumentText } from "@/office/document";
 import { errorMessage } from "@/api/errors";
+import { MAX_REFERENCE_BYTES } from "@/lib/fileSize";
 import "./transplant.css";
 
 const ACCEPT = ".pdf,.docx,.doc,.txt";
@@ -102,7 +103,8 @@ export function TransplantView() {
       <Dropzone
         accept={ACCEPT}
         label="Attach source contract"
-        hint="PDF, Word, or text. Max 10MB."
+        hint="PDF, Word, or text."
+        maxBytes={MAX_REFERENCE_BYTES}
         disabled={!clause.trim()}
         disabledHint="Describe the clause first."
         busy={state.status === "extracting"}
