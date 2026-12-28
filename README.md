@@ -305,7 +305,10 @@ Verify and build:
 npm run type-check                    # tsc, no emit
 npm run build                         # outputs dist/ (deploy behind HTTPS)
 npm run validate:manifest             # validate the production manifest
+npm run validate:manifests            # validate the production, dev, and localhost manifests
 ```
+
+`validate:manifests` skips `manifest.community.xml` on purpose: its `<Id>` is a placeholder that each self-hoster replaces, so it cannot validate as shipped.
 
 The change gate for a contribution is a green `npm run type-check` and `npm run build`.
 

@@ -7,7 +7,7 @@
   xsi:type="TaskPaneApp">
 
   <!-- DEV manifest. Sideload this one. Points at the local Vite dev server. -->
-  <Id>b1c2d3e4-0000-4dev-9e62-3c5d1a8b6f04</Id>
+  <Id>b1c2d3e4-0000-4de0-9e62-3c5d1a8b6f04</Id>
   <Version>1.0.0.0</Version>
   <ProviderName>Vaquill AI</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>

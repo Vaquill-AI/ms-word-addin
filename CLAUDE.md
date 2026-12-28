@@ -17,6 +17,7 @@ npm run type-check                   # tsc --noEmit
 npm run build                        # tsc -b && vite build -> dist/
 npm run lint                         # eslint
 npm run validate:manifest            # validate manifest.xml
+npm run validate:manifests           # also the dev and localhost manifests (not community: its Id is a placeholder)
 ```
 
 Requires Node 20+, a Microsoft 365 account, and Word (desktop or web). Deployment (Docker + hardened nginx, CSP, security headers) is in [DEPLOY.md](DEPLOY.md).
