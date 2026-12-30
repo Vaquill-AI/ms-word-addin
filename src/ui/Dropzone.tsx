@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { XIcon } from "@/ui/icons";
 import { FileTypeIcon } from "@/ui/fileIcons";
-import { Spinner, LiveRegion } from "@/ui/primitives";
+import { Banner, Spinner, LiveRegion } from "@/ui/primitives";
+import { fileSizeError, formatMegabytes } from "@/lib/fileSize";
 import "./dropzone.css";
 
 /** Local upload glyph (icons.tsx is a shared foundation file, so kept inline). */
@@ -30,6 +31,7 @@ function UploadGlyph({ size = 22 }: { size?: number }) {
  * a removable file chip once a file is picked. `busy` keeps the chip visible
  * beside a spinner while the caller processes the file. `disabled` renders the
  * surface inert (used by Transplant's "Describe the clause first." gate).
+ * `maxBytes` rejects larger files before `onFile` and adds the limit to `hint`.
  */
 export function Dropzone({
   accept,
@@ -37,6 +39,7 @@ export function Dropzone({
   label,
   cta = "Choose file",
   hint,
+  maxBytes,
   disabled = false,
   disabledHint,
   busy = false,
@@ -47,6 +50,7 @@ export function Dropzone({
   label?: string;
   cta?: string;
   hint?: string;
+  maxBytes?: number;
   disabled?: boolean;
   disabledHint?: string;
   busy?: boolean;
@@ -55,8 +59,15 @@ export function Dropzone({
   const inputId = useId();
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const limitHint = maxBytes === undefined ? undefined : `Max ${formatMegabytes(maxBytes)}.`;
+  const fullHint = [hint, limitHint].filter(Boolean).join(" ");
 
   function choose(f: File) {
+    const sizeError = fileSizeError(f.size, maxBytes);
+    setError(sizeError);
+    if (sizeError) return;
     setFile(f);
     onFile(f);
   }
@@ -151,7 +162,8 @@ export function Dropzone({
       <label htmlFor={inputId} className="dropzone__cta">
         {cta}
       </label>
-      <span className="small muted">{disabled ? disabledHint : hint}</span>
+      <span className="small muted">{disabled ? disabledHint : fullHint}</span>
+      {error && <Banner tone="danger">{error}</Banner>}
     </div>
   );
 }

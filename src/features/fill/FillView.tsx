@@ -5,6 +5,7 @@ import { Badge, Banner, Button, Spinner } from "@/ui/primitives";
 import { Dropzone } from "@/ui/Dropzone";
 import { CheckIcon, PlusIcon, RefreshIcon } from "@/ui/icons";
 import { applyFills } from "@/office/fill";
+import { MAX_REFERENCE_BYTES } from "@/lib/fileSize";
 import type { FillItem } from "@/api/fill";
 import { useFill, type FillState } from "./useFill";
 import "./fill.css";
@@ -73,7 +74,8 @@ export function FillView() {
             <Dropzone
               accept={ACCEPT}
               label="Attach reference document"
-              hint="PDF, Word, or text. Max 10MB."
+              hint="PDF, Word, or text."
+              maxBytes={MAX_REFERENCE_BYTES}
               busy={extracting}
               busyLabel="Reading the reference and extracting values..."
               onFile={(f) => void extract(f, state.placeholders)}
