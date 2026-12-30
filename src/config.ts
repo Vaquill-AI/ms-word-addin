@@ -34,6 +34,9 @@ export const config = {
   signupUrl: `${appBase}/auth/signup`,
   supabaseUrl: import.meta.env.VITE_SUPABASE_URL ?? "",
   supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? "",
+  // Cloudflare Turnstile site key (public) for email + password sign-in. Empty
+  // means off. Fill it in and ship BEFORE turning on CAPTCHA in Supabase.
+  turnstileSiteKey: "0x4AAAAAAHJr_nsBlnqjqhlY" as string,
   // The add-in is served from its own origin; derive it rather than configure it.
   addinOrigin: typeof window !== "undefined" ? window.location.origin : "",
 } as const;

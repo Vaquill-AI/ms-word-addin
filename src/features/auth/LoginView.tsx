@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { login } from "@/auth/dialog-login";
 import { loginWithPassword } from "@/auth/password-login";
+import { CAPTCHA_FAILED_MESSAGE, useTurnstile } from "@/auth/turnstile";
 import { config } from "@/config";
 import { Banner, Button, Field, SegmentedControl } from "@/ui/primitives";
 import { ProviderKeyForm } from "@/features/onboarding/ProviderKeyForm";
@@ -54,6 +55,8 @@ export function LoginView({ notice }: { notice?: string | null } = {}) {
   const [busy, setBusy] = useState<null | "password" | "google">(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<"cloud" | "byok">("cloud");
+  const { captcha, captchaFailed, withCaptcha } = useTurnstile();
+  const shownError = error ?? (captchaFailed ? CAPTCHA_FAILED_MESSAGE : null);
 
   async function onPasswordSignIn(e: FormEvent) {
     e.preventDefault();
@@ -64,7 +67,7 @@ export function LoginView({ notice }: { notice?: string | null } = {}) {
     setBusy("password");
     setError(null);
     try {
-      await loginWithPassword(email, password);
+      await withCaptcha((captchaToken) => loginWithPassword(email, password, captchaToken));
     } catch (err) {
       setError((err as Error).message || "Sign-in failed.");
     } finally {
@@ -107,8 +110,8 @@ export function LoginView({ notice }: { notice?: string | null } = {}) {
         ]}
       />
 
-      {notice && !error && <Banner tone="info">{notice}</Banner>}
-      {error && tab === "cloud" && <Banner tone="danger">{error}</Banner>}
+      {notice && !shownError && <Banner tone="info">{notice}</Banner>}
+      {shownError && tab === "cloud" && <Banner tone="danger">{shownError}</Banner>}
 
       {tab === "cloud" ? (
         <>
@@ -133,6 +136,7 @@ export function LoginView({ notice }: { notice?: string | null } = {}) {
                 disabled={disabled}
               />
             </Field>
+            {captcha}
             <Button variant="primary" type="submit" loading={busy === "password"} disabled={disabled} block>
               Sign in
             </Button>

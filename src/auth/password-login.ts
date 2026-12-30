@@ -1,5 +1,6 @@
 import { getSupabase } from "./supabase";
 import { setSessionFromTokens } from "./session";
+import { CAPTCHA_FAILED_MESSAGE } from "./turnstile";
 
 /**
  * Email + password sign-in.
@@ -10,11 +11,19 @@ import { setSessionFromTokens } from "./session";
  * registered with email and password rather than Google. The backend accepts
  * the resulting Supabase JWT regardless of how the user authenticated.
  */
-export async function loginWithPassword(email: string, password: string): Promise<void> {
+export async function loginWithPassword(
+  email: string,
+  password: string,
+  captchaToken?: string,
+): Promise<void> {
   const { data, error } = await getSupabase().auth.signInWithPassword({
     email: email.trim(),
     password,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
   });
+  if (error?.code === "captcha_failed") {
+    throw new Error(CAPTCHA_FAILED_MESSAGE);
+  }
   if (error || !data.session) {
     throw error ?? new Error("Could not sign in. Check your email and password.");
   }
