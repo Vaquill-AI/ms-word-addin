@@ -216,7 +216,8 @@
   text-align: left;
 }
 .login__form input[type="email"],
-.login__form input[type="password"] {
+.login__form input[type="password"],
+.login__form input[autocomplete="one-time-code"] {
   width: 100%;
   box-sizing: border-box;
   padding: 8px 10px;

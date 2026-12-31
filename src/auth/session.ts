@@ -111,6 +111,21 @@ export function isAuthenticated(): boolean {
   return !!session?.access_token;
 }
 
+/**
+ * Whether the account has two-factor sign-in on and this session has not entered a code yet.
+ * The backend reads the same two claims and refuses the session until then.
+ */
+export function needsSecondFactor(): boolean {
+  if (!session) return false;
+  try {
+    const payload = session.access_token.split(".")[1];
+    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    return claims.app_metadata?.two_factor === true && claims.aal !== "aal2";
+  } catch {
+    return false; // Unreadable here: leave it to the backend to refuse.
+  }
+}
+
 /** Seed the store from tokens handed back by the auth dialog. */
 export async function setSessionFromTokens(
   accessToken: string,

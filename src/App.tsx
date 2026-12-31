@@ -13,9 +13,10 @@ import {
   HelpIcon,
   ChevronIcon,
 } from "@/ui/icons";
-import { subscribe, clearSession } from "@/auth/session";
+import { subscribe, clearSession, needsSecondFactor } from "@/auth/session";
 import { getMe } from "@/api/account";
 import { LoginView } from "@/features/auth/LoginView";
+import { SecondFactorView } from "@/features/auth/SecondFactorView";
 import { ReviewView } from "@/features/review/ReviewView";
 import { ChangesView } from "@/features/review/ChangesView";
 import { CompareView } from "@/features/compare/CompareView";
@@ -84,12 +85,17 @@ function AppShell() {
   useEffect(() => subscribe(setUser), []);
   useEffect(() => subscribeActiveOrg(() => setOrgVersion((v) => v + 1)), []);
 
+  // Keyed on the account and not on the user object: a token refresh hands over a new object
+  // for the same account, and must not send the open view back through "checking".
+  const userId = user?.id;
+  const needsCode = !!user && needsSecondFactor();
+
   // When a session appears, confirm the identity is actually a registered account
   // before showing the app. An unregistered identity is signed out and sent to
   // sign up. Fail open: a transient /auth/me failure must never lock out a real
   // user, so only an explicit initialized === false blocks.
   useEffect(() => {
-    if (!user) {
+    if (!userId || needsCode) {
       setRegState("idle");
       return;
     }
@@ -113,9 +119,9 @@ function AppShell() {
     return () => {
       alive = false;
     };
-  }, [user]);
+  }, [userId, needsCode]);
 
-  const authed = !!user && regState === "ok";
+  const authed = !!user && !needsCode && regState === "ok";
 
   // First run: once the user is confirmed, start the welcome walkthrough unless
   // they have already completed (or skipped) it. It drives the tabs itself.
@@ -285,6 +291,8 @@ function AppShell() {
             </div>
           ) : isCommunity() ? (
             <KeyWizard />
+          ) : needsCode ? (
+            <SecondFactorView />
           ) : (
             <LoginView notice={authNotice} />
           )
